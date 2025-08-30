@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Story Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="story-container">
+    <h1>✨ AI Story Generator ✨</h1>
+    <textarea id="story-prompt" rows="4" placeholder="Enter your story idea..."></textarea>
+    <button id="generate-btn">Generate Story</button>
+
+    <!-- Loader -->
+    <div class="loader" id="loader"></div>
+
+    <!-- Story Output -->
+    <div id="story-output"></div>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generate-btn");
+    const storyOutput = document.getElementById("story-output");
+    const loader = document.getElementById("loader");
+
+    generateBtn.addEventListener("click", async () => {
+      const prompt = document.getElementById("story-prompt").value.trim();
+      if (!prompt) {
+        storyOutput.innerHTML = "⚠️ Please enter a prompt!";
+        return;
+      }
+
+      loader.style.display = "block"; // show spinner
+      storyOutput.innerHTML = "";
+
+      try {
+        const response = await fetch("/story", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        const data = await response.json();
+        loader.style.display = "none"; // hide spinner
+
+        if (data.story) {
+          storyOutput.innerHTML = data.story;
+        } else {
+          storyOutput.innerHTML = "❌ Error: " + (data.error || "Unknown error");
+        }
+      } catch (error) {
+        loader.style.display = "none";
+        storyOutput.innerHTML = "⚠️ Something went wrong!";
+      }
+    });
+  </script>
+</body>
+</html>

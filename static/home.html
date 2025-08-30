@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - AI Story Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="card-container">
+    <div class="card">
+      <h2>🎉 Welcome to AI Story Generator</h2>
+      <p>Hello, <span id="user-name"></span> 👋</p>
+      <a href="{{ url_for('create') }}" class="btn">✨ Create a Story</a>
+      <button class="btn" style="background:#dc3545" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <script>
+    // Show logged-in user name
+    document.getElementById("user-name").innerText = localStorage.getItem("name") || "User";
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "{{ url_for('index') }}";
+    }
+  </script>
+</body>
+</html>
+
+Create.html:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Story - AI Story Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="story-container">
+    <h1>✨ Create Your AI Story</h1>
+    <textarea id="story-prompt" rows="4" placeholder="Enter your story idea..."></textarea>
+    <button id="generate-btn">Generate Story</button>
+
+    <!-- Loader -->
+    <div class="loader" id="loader"></div>
+
+    <!-- Story Output -->
+    <div id="story-output"></div>
+    <br>
+    <a href="{{ url_for('home') }}">⬅ Back to Home</a>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generate-btn");
+    const storyOutput = document.getElementById("story-output");
+    const loader = document.getElementById("loader");
+
+    generateBtn.addEventListener("click", async () => {
+      const prompt = document.getElementById("story-prompt").value.trim();
+      if (!prompt) {
+        storyOutput.innerHTML = "⚠️ Please enter a prompt!";
+        return;
+      }
+
+      loader.style.display = "block"; 
+      storyOutput.innerHTML = "";
+
+      try {
+        const response = await fetch("/story", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        const data = await response.json();
+        loader.style.display = "none"; 
+
+        if (data.story) {
+          storyOutput.innerHTML = data.story;
+        } else {
+          storyOutput.innerHTML = "❌ Error: " + (data.error || "Unknown error");
+        }
+      } catch (error) {
+        loader.style.display = "none";
+        storyOutput.innerHTML = "⚠️ Something went wrong!";
+      }
+    });
+  </script>
+</body>
+</html>

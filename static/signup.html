@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - AI Story Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="card-container">
+    <div class="card">
+      <h2>📝 Sign Up</h2>
+      <form onsubmit="return signupUser(event)">
+        <input type="text" id="name" placeholder="Full Name" required><br><br>
+        <input type="email" id="email" placeholder="Email" required><br><br>
+        <input type="password" id="password" placeholder="Password" required><br><br>
+        <button class="btn" type="submit">Register</button>
+      </form>
+      <br>
+      <a href="{{ url_for('index') }}">⬅ Back to Login</a>
+    </div>
+  </div>
+
+  <script>
+    function signupUser(event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      // Save user in localStorage (for demo only!)
+      localStorage.setItem("name", name);
+      localStorage.setItem("email", email);
+      localStorage.setItem("password", password);
+
+      alert("✅ Signup successful! Please login.");
+      window.location.href = "{{ url_for('index') }}";
+    }
+  </script>
+</body>
+</html>
